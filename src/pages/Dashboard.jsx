@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { signOut } from "firebase/auth";
 import {
   collection,
@@ -257,7 +257,6 @@ function Dashboard({ user }) {
   const [selectedItems, setSelectedItems] = useState([]);
   const [scanPurchaseDate, setScanPurchaseDate] = useState(getTodayDate());
 
-  // Automatically recognise previously granted notification permission.
   const [notificationEnabled, setNotificationEnabled] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -266,6 +265,10 @@ function Dashboard({ user }) {
   );
 
   const [notificationLoading, setNotificationLoading] = useState(false);
+
+  // Profile dropdown state
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const profileRef = useRef(null);
 
   const firstName = user?.displayName?.split(" ")[0] || "there";
 
@@ -335,11 +338,28 @@ function Dashboard({ user }) {
     };
   }, []);
 
+  // Close the profile dropdown when clicking outside it.
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(event.target)
+      ) {
+        setShowProfileMenu(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
+
   const groceriesRef = user?.uid
     ? collection(db, "users", user.uid, "groceries")
     : null;
 
-  // Used groceries are excluded from expiry reminders.
   const expiringItems = items.filter(
     (item) =>
       !item.used &&
@@ -401,7 +421,6 @@ function Dashboard({ user }) {
     }
   };
 
-  // Save the checklist status to Firestore.
   const toggleUsed = async (item) => {
     if (!user?.uid || !item?.id) return;
 
@@ -555,6 +574,16 @@ function Dashboard({ user }) {
     }
   };
 
+  // Sign out only when the user selects Sign Out.
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Logout error:", error);
+      alert("Unable to sign out. Please try again.");
+    }
+  };
+
   return (
     <div className="dashboard-page">
       <header className="topbar">
@@ -587,13 +616,42 @@ function Dashboard({ user }) {
               : "🔔 Enable Notifications"}
           </button>
 
-          <button
-            className="avatar-button"
-            onClick={() => signOut(auth)}
-            title="Log out"
-          >
-            {firstName.charAt(0).toUpperCase()}
-          </button>
+          {/* Profile icon and dropdown */}
+          <div className="profile-menu-container" ref={profileRef}>
+            <button
+              type="button"
+              className="avatar-button"
+              onClick={() =>
+                setShowProfileMenu((previous) => !previous)
+              }
+              title="My Profile"
+              aria-label="Open profile menu"
+              aria-expanded={showProfileMenu}
+            >
+              {firstName.charAt(0).toUpperCase()}
+            </button>
+
+            {showProfileMenu && (
+              <div className="profile-dropdown">
+                <div className="profile-details">
+                  <strong>
+                    {user?.displayName || "FreshTrack User"}
+                  </strong>
+                  <span>{user?.email}</span>
+                </div>
+
+                <div className="profile-divider"></div>
+
+                <button
+                  type="button"
+                  className="profile-logout"
+                  onClick={handleLogout}
+                >
+                  <span>↪</span> Sign Out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
