@@ -1,13 +1,13 @@
 
 import { getToken, onMessage } from "firebase/messaging";
-import { messagingPromise } from "./firebase";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { messagingPromise, db } from "./firebase";
 
 const VAPID_KEY =
   "BOtE0NYMGPXopUbfry9yZ73WDOrJJ7ba2JOzred9VmuV-PnK49mC0KSOGxEg4nQtJS2UsZXIPfEXO70XPY44My8";
 
-export async function enableNotifications() {
+export async function enableNotifications(userId) {
   try {
-    // Check browser support
     if (
       typeof window === "undefined" ||
       !("Notification" in window) ||
@@ -17,61 +17,61 @@ export async function enableNotifications() {
       return null;
     }
 
-    // Check existing notification permission
+    if (!userId) {
+      alert("Please log in before enabling notifications.");
+      return null;
+    }
+
     let permission = Notification.permission;
 
-    // Ask only if permission has not been decided before
     if (permission === "default") {
       permission = await Notification.requestPermission();
     }
 
     if (permission !== "granted") {
-      if (permission === "denied") {
-        alert(
-          "Notifications are blocked. Please allow them in your browser site settings."
-        );
-      } else {
-        alert("Notification permission was not granted.");
-      }
-
+      alert("Please allow notifications in browser settings.");
       return null;
     }
 
-    // Get Firebase messaging
     const messaging = await messagingPromise;
 
     if (!messaging) {
-      alert("Firebase notifications are not supported by this browser.");
+      alert("Firebase messaging is not supported.");
       return null;
     }
 
-    // Register the Firebase service worker
-    const registration = await navigator.serviceWorker.register(
-      "/firebase-messaging-sw.js",
-      { updateViaCache: "none" }
-    );
+    const registration =
+      await navigator.serviceWorker.register(
+        "/firebase-messaging-sw.js",
+        { updateViaCache: "none" }
+      );
 
-    // Wait until the service worker is ready
     await navigator.serviceWorker.ready;
 
-    if (!registration.active) {
-      throw new Error("Service worker is not active.");
-    }
-
-    // Get Firebase notification token
     const token = await getToken(messaging, {
       vapidKey: VAPID_KEY,
       serviceWorkerRegistration: registration,
     });
 
-    if (token) {
-      console.log("FreshTrack notification token:", token);
-      alert("FreshTrack notifications are ready! 🌱");
-      return token;
+    if (!token) {
+      alert("Could not generate notification token.");
+      return null;
     }
 
-    alert("Could not generate notification token.");
-    return null;
+    // Save this browser's FCM token for the logged-in user.
+    await setDoc(
+      doc(db, "users", userId, "fcmTokens", "web"),
+      {
+        token,
+        updatedAt: serverTimestamp(),
+      }
+    );
+
+    console.log("FreshTrack FCM token saved successfully.");
+
+    alert("FreshTrack notifications are ready! 🌱");
+
+    return token;
   } catch (error) {
     console.error("Notification setup error:", error);
     alert("Could not enable notifications. Please try again.");

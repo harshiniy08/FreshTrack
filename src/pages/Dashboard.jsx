@@ -381,7 +381,7 @@ function Dashboard({ user }) {
     setNotificationLoading(true);
 
     try {
-      const token = await enableNotifications();
+      const token = await enableNotifications(user.uid);
 
       if (token) {
         setNotificationEnabled(true);
