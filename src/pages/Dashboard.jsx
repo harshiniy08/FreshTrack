@@ -15,6 +15,89 @@ import { getExpiryInfo, getTodayDate } from "./expiryUtils";
 import { enableNotifications } from "../notification";
 import "../App.css";
 
+const recipes = [
+  {
+    name: "Palak Paneer",
+    image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600",
+    time: "30 minutes",
+    ingredients: [
+      "2 cups spinach", "150g paneer", "1 onion, chopped", "2 tomatoes",
+      "1 tsp ginger-garlic paste", "1/2 tsp turmeric powder",
+      "1 tsp garam masala", "2 tbsp oil", "Salt to taste"
+    ],
+    steps: [
+      "Wash the spinach and boil it for 2–3 minutes.",
+      "Cool the spinach and blend it into a smooth paste.",
+      "Heat oil in a pan and sauté chopped onions.",
+      "Add ginger-garlic paste and tomatoes. Cook until soft.",
+      "Add turmeric, salt and garam masala.",
+      "Add the spinach paste and cook for 5 minutes.",
+      "Add paneer cubes and simmer for another 5 minutes.",
+      "Serve hot with roti or rice."
+    ]
+  },
+  {
+    name: "Vegetable Pulao",
+    image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=600",
+    time: "25 minutes",
+    ingredients: [
+      "1 cup basmati rice", "1/2 cup carrots", "1/2 cup green peas",
+      "1 onion", "1 potato", "1 tsp ginger-garlic paste",
+      "1 tsp pulao masala", "2 tbsp oil", "2 cups water", "Salt to taste"
+    ],
+    steps: [
+      "Wash and soak the rice for 15 minutes.",
+      "Heat oil in a pressure cooker.",
+      "Add onions and sauté until golden.",
+      "Add ginger-garlic paste and mixed vegetables.",
+      "Add pulao masala and salt.",
+      "Add soaked rice and water.",
+      "Pressure cook for 2 whistles.",
+      "Allow the pressure to release and serve hot."
+    ]
+  },
+  {
+    name: "Tomato Rasam",
+    image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600",
+    time: "20 minutes",
+    ingredients: [
+      "3 tomatoes", "1 tsp rasam powder", "1/2 tsp turmeric powder",
+      "1 tsp cumin seeds", "1 tsp mustard seeds", "2 garlic cloves",
+      "Curry leaves", "Small piece of tamarind", "2 cups water", "Salt to taste"
+    ],
+    steps: [
+      "Chop the tomatoes and crush the garlic.",
+      "Soak tamarind in warm water and extract its juice.",
+      "Boil tomatoes with turmeric and tamarind water.",
+      "Add rasam powder, salt and water.",
+      "Simmer for 8–10 minutes.",
+      "Heat oil separately and add mustard, cumin and curry leaves.",
+      "Pour the tempering into the rasam.",
+      "Serve hot with steamed rice."
+    ]
+  },
+  {
+    name: "Spinach Dal",
+    image: "https://images.unsplash.com/photo-1547592180-85f173990554?w=600",
+    time: "30 minutes",
+    ingredients: [
+      "1/2 cup toor dal", "1 cup spinach", "1 onion", "1 tomato",
+      "2 green chillies", "1/2 tsp turmeric powder", "1 tsp mustard seeds",
+      "1 tsp cumin seeds", "2 garlic cloves", "Salt to taste"
+    ],
+    steps: [
+      "Wash the toor dal thoroughly.",
+      "Pressure cook dal with turmeric and water until soft.",
+      "Heat oil in a pan and add mustard and cumin seeds.",
+      "Add garlic, onions and green chillies.",
+      "Add chopped tomatoes and cook until soft.",
+      "Add chopped spinach and cook until wilted.",
+      "Mix in the cooked dal and salt.",
+      "Simmer for 5 minutes and serve with rice."
+    ]
+  }
+];
+
 const foodImages = {
   hero: "https://images.unsplash.com/photo-1547592180-85f173990554?w=1000",
   salad: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600",
@@ -242,6 +325,7 @@ function removeExistingGroceries(detected, existing) {
 
 function Dashboard({ user }) {
   const [activeTab, setActiveTab] = useState("home");
+  const [expandedRecipe, setExpandedRecipe] = useState(null);
   const [items, setItems] = useState([]);
   const [groceryLoading, setGroceryLoading] = useState(true);
   const [firestoreError, setFirestoreError] = useState("");
@@ -1171,61 +1255,73 @@ function Dashboard({ user }) {
           </div>
 
           <div className="recipe-grid">
-            <article className="recipe-card">
-              <img
-                src="https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600"
-                alt="Indian paneer curry"
-              />
-              <div className="recipe-details">
-                <span>🥬 USE YOUR SPINACH</span>
-                <h3>Palak Paneer</h3>
-                <p>
-                  A creamy spinach and paneer curry, perfect with roti or rice.
-                </p>
-              </div>
-            </article>
+            {recipes.map((recipe, index) => (
+              <article className="recipe-card" key={recipe.name}>
+                <img src={recipe.image} alt={recipe.name} />
 
-            <article className="recipe-card">
-              <img
-                src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=600"
-                alt="Indian rice dish"
-              />
-              <div className="recipe-details">
-                <span>🥕 USE LEFTOVER VEGGIES</span>
-                <h3>Vegetable Pulao</h3>
-                <p>
-                  A flavourful one-pot rice dish with your leftover vegetables.
-                </p>
-              </div>
-            </article>
+                <div className="recipe-details">
+                  <span>🍃 FRESH & DELICIOUS</span>
+                  <h3>{recipe.name}</h3>
+                  <p>⏱️ {recipe.time}</p>
 
-            <article className="recipe-card">
-              <img
-                src="https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600"
-                alt="Indian curry"
-              />
-              <div className="recipe-details">
-                <span>🍅 USE YOUR TOMATOES</span>
-                <h3>Tomato Rasam</h3>
-                <p>
-                  A comforting South Indian favourite with tangy tomatoes.
-                </p>
-              </div>
-            </article>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedRecipe(
+                        expandedRecipe === index ? null : index
+                      )
+                    }
+                    aria-expanded={expandedRecipe === index}
+                    style={{
+                      marginTop: "12px",
+                      padding: "10px 16px",
+                      background: "#2e7d32",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "8px",
+                      cursor: "pointer",
+                      fontWeight: "600"
+                    }}
+                  >
+                    {expandedRecipe === index
+                      ? "Hide Recipe ▲"
+                      : "View Full Recipe ▼"}
+                  </button>
 
-            <article className="recipe-card">
-              <img
-                src="https://images.unsplash.com/photo-1547592180-85f173990554?w=600"
-                alt="Healthy Indian meal"
-              />
-              <div className="recipe-details">
-                <span>🌿 QUICK & HEALTHY</span>
-                <h3>Spinach Dal</h3>
-                <p>
-                  A wholesome dal with spinach, perfect with steamed rice.
-                </p>
-              </div>
-            </article>
+                  {expandedRecipe === index && (
+                    <div
+                      style={{
+                        marginTop: "20px",
+                        padding: "15px",
+                        background: "#f0f8ed",
+                        borderRadius: "12px",
+                        textAlign: "left"
+                      }}
+                    >
+                      <h4>🥕 Ingredients</h4>
+                      <ul style={{ paddingLeft: "20px", lineHeight: "1.9" }}>
+                        {recipe.ingredients.map((ingredient, i) => (
+                          <li key={i}>{ingredient}</li>
+                        ))}
+                      </ul>
+
+                      <h4 style={{ marginTop: "20px" }}>
+                        👩‍🍳 Preparation Steps
+                      </h4>
+                      <ol style={{ paddingLeft: "20px", lineHeight: "1.9" }}>
+                        {recipe.steps.map((step, i) => (
+                          <li key={i}>{step}</li>
+                        ))}
+                      </ol>
+
+                      <p style={{ marginTop: "15px", fontWeight: "600" }}>
+                        ⏱️ Total cooking time: {recipe.time}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </article>
+            ))}
           </div>
         </section>
 

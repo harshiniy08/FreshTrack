@@ -32,10 +32,14 @@ export default async (request) => {
     );
   }
 
-  const adminUID = process.env.ADMIN_UID;
+  const adminUIDs = (process.env.ADMIN_UIDS || "")
+    .split(",")
+    .map((uid) => uid.trim())
+    .filter(Boolean);
+
   const authorization = request.headers.get("Authorization");
 
-  if (!adminUID || !authorization?.startsWith("Bearer ")) {
+  if (adminUIDs.length === 0 || !authorization?.startsWith("Bearer ")) {
     return new Response(
       JSON.stringify({ error: "Unauthorized access" }),
       { status: 401 }
@@ -48,7 +52,7 @@ export default async (request) => {
 
     const decodedToken = await adminAuth.verifyIdToken(idToken);
 
-    if (decodedToken.uid !== adminUID) {
+    if (!adminUIDs.includes(decodedToken.uid)) {
       return new Response(
         JSON.stringify({ error: "Admin access denied" }),
         { status: 403 }

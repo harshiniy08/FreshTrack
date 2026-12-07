@@ -11,7 +11,11 @@ import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import "./App.css";
 
-const ADMIN_UID = "5CpGnOXNHGQTBbri9cla2phm7c63";
+// Add all admin Firebase UIDs here
+const ADMIN_UIDS = [
+  "5CpGnOXNHGQTBbri9cla2phm7c63",
+  "kM8zilfk0rRqcIZNrC8jCBIkL2r1"
+];
 
 function App() {
   const [user, setUser] = useState(null);
@@ -43,7 +47,7 @@ function App() {
     return <Auth />;
   }
 
-  if (user.uid === ADMIN_UID) {
+  if (ADMIN_UIDS.includes(user.uid)) {
     return (
       <>
         <button className="admin-logout" onClick={handleLogout}>
